@@ -183,6 +183,18 @@ CLUSTERS_NAMESPACE=clusters           # Management namespace
 OCP_RELEASE_IMAGE=quay.io/openshift-release-dev/ocp-release:4.20.0-multi
 ```
 
+### Delete a Zero Trust tenant
+
+Run the target from a shell where `oc get hostedcontrolplane -A` lists the hosted control planes on the management cluster.
+
+```bash
+make delete-zt-tenant-cluster TENANT_NAME=tenant2
+```
+
+The target uses the current `oc` context and requires a unique Agent HostedCluster with the supplied name. It protects DPF provisioner-owned HostedClusters regardless of their name. Deletion deprovisions the named tenant's physical workers. The target waits for the tenant's NodePools and BareMetalHosts to be removed before deleting its HostedCluster. HyperShift cleans up the dedicated control-plane namespace and Kubernetes releases the HostedCluster's worker reservations. If deprovisioning times out, resolve the reported resource error and rerun the same command.
+
+When Cluster API reports that the `migrator` PodDisruptionBudget is blocking the drain of the tenant's only worker, the target uses the tenant's admin kubeconfig Secret to allow eviction of that pod. The budget adjustment applies to the tenant being deleted.
+
 ### Custom Registry
 
 ```bash
